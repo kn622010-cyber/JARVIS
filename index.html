@@ -4,132 +4,223 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071522">
+<link rel="manifest" href="./manifest.json">
 <title>JARVIS AI</title>
+
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#080713;color:white;
- font-family:Arial,sans-serif;text-align:center;
+ margin:0;min-height:100vh;text-align:center;
+ background:radial-gradient(ellipse at top,#123b50,#06111d 65%);
+ color:#eafaff;font-family:Arial,Tahoma,sans-serif;
 }
-header{padding:25px;color:#c49aff;font-size:28px;
- font-weight:bold;letter-spacing:4px}
-.circle{
+header{
+ padding:25px;color:#36d9f5;font-size:32px;
+ font-weight:bold;letter-spacing:5px;
+ text-shadow:0 0 20px #36d9f5;
+}
+.subtitle{color:#9bb8c8;letter-spacing:3px;font-size:12px}
+.orb{
  width:155px;height:155px;border-radius:50%;
- margin:35px auto;
- border:3px solid #a855f7;
- box-shadow:0 0 25px #9333ea, inset 0 0 25px #9333ea;
- display:flex;align-items:center;justify-content:center;
- font-size:45px;animation:pulse 2s infinite;
+ margin:35px auto 20px;display:grid;place-items:center;
+ border:2px solid #36d9f5;
+ background:radial-gradient(circle,#1a526b,#06111d);
+ box-shadow:0 0 35px #36d9f5,inset 0 0 25px #36d9f5;
+ animation:pulse 2s infinite;
 }
-@keyframes pulse{
- 50%{box-shadow:0 0 45px #a855f7,inset 0 0 40px #9333ea}
-}
-#status{color:#bda8d8;margin:15px}
+.orb span{font-size:55px;color:#36d9f5}
+@keyframes pulse{50%{box-shadow:0 0 55px #36d9f5,inset 0 0 35px #36d9f5}}
+#status{color:#9bb8c8;margin:20px}
 .chat{
- margin:20px;padding:15px;height:260px;overflow:auto;
- background:#151126;border:1px solid #39265b;
- border-radius:15px;text-align:right;
+ width:90%;max-width:700px;height:260px;overflow:auto;
+ margin:20px auto;padding:12px;text-align:right;
+ background:#091a28;border:1px solid #1d5268;border-radius:15px;
 }
-.msg{padding:10px;margin:8px 0;border-radius:10px;
- background:#29203e;line-height:1.6}
-.input{display:flex;gap:8px;margin:15px}
+.msg{padding:12px;margin:9px 0;border-radius:10px;background:#102b3d;line-height:1.7}
+.user{border-right:3px solid #36d9f5}
+.jarvis{border-right:3px solid #4385ff}
+.controls{width:90%;max-width:700px;margin:auto}
+.input{display:flex;gap:8px}
 input{
  flex:1;min-width:0;padding:14px;border-radius:12px;
- border:1px solid #7542a5;background:#171323;color:white;
+ border:1px solid #28647a;background:#091a28;color:white;font-size:16px
 }
-button{
+button,select{
  padding:13px;border:0;border-radius:12px;
- background:#873de0;color:white;font-weight:bold;
+ background:#0e526b;color:white;font-weight:bold
 }
-.mic{width:65px;height:55px;font-size:22px}
+button{cursor:pointer}
+.mic{width:100%;margin-top:12px;font-size:18px}
+.settings{
+ margin:18px auto;padding:15px;text-align:right;
+ background:#091a28;border:1px solid #1d5268;border-radius:15px
+}
+label{display:block;margin:12px 0 5px;color:#9bb8c8}
+select{width:100%}
+input[type=range]{width:100%;accent-color:#36d9f5}
+small{color:#9bb8c8;line-height:1.7}
 </style>
 </head>
-  <head>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#080713">
-</head>
+
 <body>
+<header>J.A.R.V.I.S</header>
+<div class="subtitle">PERSONAL AI INTERFACE</div>
 
-<header>JARVIS AI</header>
+<div class="orb"><span>◉</span></div>
 
-<div class="circle">◉</div>
-
-<div id="status">أنا جاهزة لاستقبال أوامرك</div>
+<div id="status">JARVIS جاهز يا فندم — في انتظار أوامرك</div>
 
 <div class="chat" id="chat">
- <div class="msg">JARVIS: أهلاً بك! كيف أساعدك اليوم؟</div>
+<div class="msg jarvis">JARVIS: أهلاً يا فندم. أنا جاهز. قولّي محتاج إيه؟</div>
 </div>
 
+<div class="controls">
 <div class="input">
- <input id="message" placeholder="اكتب أمرك هنا...">
- <button onclick="send()">إرسال</button>
+<input id="message" placeholder="اكتب أمرك هنا...">
+<button onclick="send()">إرسال</button>
 </div>
 
-<button class="mic" onclick="listen()">🎙️</button>
+<button class="mic" onclick="listen()">🎙️ اضغط واتكلم</button>
+
+<div class="settings">
+<strong>إعدادات صوت JARVIS</strong>
+
+<label>اختيار الصوت</label>
+<select id="voice"></select>
+
+<label>سرعة الكلام: <span id="rateValue">0.90</span></label>
+<input id="rate" type="range" min="0.7" max="1.2" step="0.05" value="0.9">
+
+<label>عمق الصوت: <span id="pitchValue">0.75</span></label>
+<input id="pitch" type="range" min="0.5" max="1.2" step="0.05" value="0.75">
+
+<small>الصوت المتاح بيعتمد على أصوات الموبايل والمتصفح. الإعدادات بتحاول تخليه أهدى وأعمق.</small>
+</div>
+</div>
 
 <script>
 const chat=document.getElementById("chat");
 const statusText=document.getElementById("status");
+const voiceSelect=document.getElementById("voice");
+let voices=[];
 
-function speak(text){
- const speech=new SpeechSynthesisUtterance(text);
- speech.lang="ar-EG";
- speech.rate=1;
- speech.pitch=1.1;
- const voices=speechSynthesis.getVoices();
- const arabic=voices.find(v=>v.lang.startsWith("ar"));
- if(arabic) speech.voice=arabic;
- speechSynthesis.speak(speech);
+function loadVoices(){
+ voices=speechSynthesis.getVoices();
+ voiceSelect.innerHTML="";
+ voices.forEach((v,i)=>{
+  const option=document.createElement("option");
+  option.value=i;
+  option.textContent=v.name+" ("+v.lang+")";
+  voiceSelect.appendChild(option);
+ });
+ const arabic=voices.findIndex(v=>v.lang.toLowerCase().startsWith("ar"));
+ if(arabic>=0)voiceSelect.value=arabic;
+}
+if("speechSynthesis" in window){
+ loadVoices();
+ speechSynthesis.onvoiceschanged=loadVoices;
 }
 
-function addMessage(text){
+document.getElementById("rate").oninput=e=>{
+ document.getElementById("rateValue").textContent=Number(e.target.value).toFixed(2);
+};
+document.getElementById("pitch").oninput=e=>{
+ document.getElementById("pitchValue").textContent=Number(e.target.value).toFixed(2);
+};
+
+function addMessage(text,who){
  const div=document.createElement("div");
- div.className="msg";
+ div.className="msg "+who;
  div.textContent=text;
  chat.appendChild(div);
  chat.scrollTop=chat.scrollHeight;
+}
+
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ const selected=voices[Number(voiceSelect.value)];
+ if(selected)u.voice=selected;
+ u.lang=selected?selected.lang:"ar-EG";
+ u.rate=Number(document.getElementById("rate").value);
+ u.pitch=Number(document.getElementById("pitch").value);
+ u.volume=1;
+ speechSynthesis.speak(u);
+}
+
+function getReply(text){
+ const t=text.toLowerCase();
+
+ if(t.includes("اسمك"))
+ return "اسمي JARVIS يا فندم. Your personal assistant.";
+
+ if(t.includes("الوقت"))
+ return "تقدر تعرف الوقت من ساعة الموبايل يا فندم.";
+
+ if(t.includes("مرحبا")||t.includes("اهلا")||t.includes("أهلا"))
+ return "أهلاً يا فندم. Welcome back. تحت أمرك.";
+
+ if(t.includes("انت مين")||t.includes("من انت"))
+ return "I'm JARVIS. مساعدك الشخصي يا فندم.";
+
+ return "تمام يا فندم، استلمت أمرك. النسخة الحالية تجريبية ولسه محتاجة ربط بخدمة ذكاء اصطناعي عشان تقدر تجاوب على كل أسئلتك.";
 }
 
 function send(){
  const input=document.getElementById("message");
  const text=input.value.trim();
  if(!text)return;
- addMessage("أنت: "+text);
+
+ addMessage("أنت: "+text,"user");
  input.value="";
- let reply="أنا JARVIS، سمعت أمرك. النسخة الحالية تجريبية وسنطور ذكائي قريباً.";
- if(text.includes("اسمك")) reply="اسمي JARVIS، مساعدك الشخصي.";
- if(text.includes("الوقت")) reply="يمكنك معرفة الوقت من شريط هاتفك.";
- if(text.includes("مرحبا")||text.includes("اهلا")) reply="أهلاً بك! أنا جاهزة لمساعدتك.";
- addMessage("JARVIS: "+reply);
+
+ const reply=getReply(text);
+ addMessage("JARVIS: "+reply,"jarvis");
  speak(reply);
 }
 
+document.getElementById("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+
 function listen(){
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+
  if(!Recognition){
- statusText.textContent="المتصفح لا يدعم التعرف على الصوت.";
- return;
+  statusText.textContent="التعرف على الصوت غير مدعوم. جرّب Chrome.";
+  return;
  }
+
  const recognition=new Recognition();
  recognition.lang="ar-EG";
- recognition.onstart=()=>statusText.textContent="أنا أسمعك الآن...";
- recognition.onresult=(event)=>{
- document.getElementById("message").value=
- event.results[0][0].transcript;
- send();
+
+ recognition.onstart=()=>{
+  statusText.textContent="سامعك يا فندم...";
  };
- recognition.onerror=()=>statusText.textContent="حصل خطأ، حاول مرة أخرى.";
- recognition.onend=()=>statusText.textContent="أنا جاهزة لاستقبال أوامرك";
+
+ recognition.onresult=e=>{
+  document.getElementById("message").value=e.results[0][0].transcript;
+  send();
+ };
+
+ recognition.onerror=()=>{
+  statusText.textContent="حصل خطأ في الميكروفون. راجع الإذن وحاول تاني.";
+ };
+
+ recognition.onend=()=>{
+  statusText.textContent="JARVIS جاهز يا فندم.";
+ };
+
  recognition.start();
 }
 
-</script>
-</body><script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.log(error));
-  });
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./service-worker.js").catch(console.log);
+ });
 }
 </script>
+</body>
 </html>
