@@ -168,7 +168,7 @@ function getReply(text){
  return "تمام يا فندم، استلمت أمرك. النسخة الحالية تجريبية ولسه محتاجة ربط بخدمة ذكاء اصطناعي عشان تقدر تجاوب على كل أسئلتك.";
 }
 
-function send(){
+{
  const input=document.getElementById("message");
  const text=input.value.trim();
  if(!text)return;
@@ -179,6 +179,46 @@ function send(){
  const reply=getReply(text);
  addMessage("JARVIS: "+reply,"jarvis");
  speak(reply);
+async function send(){
+ const input=document.getElementById("message");
+ const text=input.value.trim();
+ if(!text)return;
+
+ addMessage("أنت: "+text,"user");
+ input.value="";
+ statusText.textContent="JARVIS بيفكر يا فندم...";
+
+ const messages=[
+  ...(send.history||[]),
+  {role:"user",content:text}
+ ];
+
+ try{
+  const response=await fetch(
+   "https://royal-base-7609.kn622010.workers.dev/chat",
+   {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({messages})
+   }
+  );
+
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"حصل خطأ");
+
+  const reply=data.reply;
+  if(!reply)throw new Error("السيرفر لم يرجع إجابة");
+
+  send.history=[...messages,{role:"assistant",content:reply}].slice(-20);
+
+  addMessage("JARVIS: "+reply,"jarvis");
+  speak(reply);
+  statusText.textContent="JARVIS جاهز يا فندم.";
+
+ }catch(error){
+  addMessage("JARVIS: "+error.message,"jarvis");
+  statusText.textContent="مشكلة في الاتصال بالسيرفر.";
+ }
 }
 
 document.getElementById("message").addEventListener("keydown",e=>{
